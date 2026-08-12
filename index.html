@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d1524" />
+    <title>Sandfall — Smooth Sand Tetris</title>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SMOOTH SAND TETRIS</p>
+          <h1>Sandfall</h1>
+        </div>
+        <div class="topbar-tools">
+          <div class="topbar-hint">키보드로 플레이 · P 일시정지</div>
+          <button id="music-toggle" class="music-toggle" type="button" aria-pressed="true" aria-label="BGM 끄기">
+            <span aria-hidden="true">♪</span><span id="music-label">BGM 켜짐</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="game-layout" aria-label="Sandfall 게임">
+        <div class="board-card">
+          <div class="board-head">
+            <span id="phase-label">READY</span>
+            <span id="seed-label">SEED 2408</span>
+          </div>
+          <div class="board-wrap">
+            <canvas id="game-canvas" aria-label="모래 테트리스 플레이 영역"></canvas>
+            <div id="overlay" class="overlay is-visible">
+              <div class="overlay-card">
+                <div class="logo-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                <p class="eyebrow">A DIFFERENT KIND OF TETRIS</p>
+                <h2 id="overlay-title">모래가 흐르는 테트리스</h2>
+                <p id="overlay-copy">블록을 쌓고, 같은 색 모래로 좌우 벽을 연결하세요.</p>
+                <div class="overlay-actions">
+                  <button id="start-button" class="primary-button" type="button">개인 플레이</button>
+                  <button id="multiplayer-button" class="secondary-button" type="button">멀티 플레이</button>
+                  <button id="share-link-button" class="ghost-button" type="button">주소 공유</button>
+                </div>
+                <p class="control-line">← → 이동 · ↑ 회전 · ↓ 소프트 드롭 · Space 하드 드롭</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="next-card panel-card">
+            <div class="panel-label">NEXT SHAPE</div>
+            <canvas id="preview-canvas" width="180" height="120" aria-label="다음 블록 미리보기"></canvas>
+          </div>
+
+          <div class="stats-card panel-card">
+            <div class="stat-row stat-main"><span>SCORE</span><strong id="score">0</strong></div>
+            <div class="stat-row"><span>CLEARS</span><strong id="clears">0</strong></div>
+            <div class="stat-row"><span>LEVEL</span><strong id="level">1</strong></div>
+            <div class="stat-row"><span>COMBO</span><strong id="combo">—</strong></div>
+          </div>
+
+          <div id="ai-card" class="ai-card panel-card" hidden>
+            <div class="panel-label">OPPONENT</div>
+            <canvas id="opponent-canvas" width="180" height="360" aria-label="상대방 플레이 영역"></canvas>
+            <div class="ai-profile">
+              <div id="ai-avatar" class="ai-avatar">M</div>
+              <div>
+                <strong id="ai-name">모카</strong>
+                <span id="ai-trait">균형형</span>
+              </div>
+            </div>
+            <div class="ai-stat"><span>AI SCORE</span><strong id="ai-score">0</strong></div>
+            <div class="ai-meter"><span id="ai-meter-bar"></span></div>
+            <p id="ai-status" class="ai-status">대결 준비 중</p>
+          </div>
+
+          <div id="team-card" class="team-card panel-card" hidden>
+            <div class="panel-label">2:2 TEAM BATTLE</div>
+            <div class="team-scoreboard">
+              <div class="team-score team-score-friendly"><span>TEAM A</span><strong id="team-score">0</strong></div>
+              <div class="team-score team-score-enemy"><span>TEAM B</span><strong id="enemy-team-score">0</strong></div>
+            </div>
+            <div class="team-board-grid">
+              <div class="team-board team-board-friendly">
+                <div class="team-board-label"><span>TEAM A</span><strong>루나 · 팀원</strong></div>
+                <canvas id="teammate-canvas" class="team-board-canvas" width="180" height="360" aria-label="팀원 루나 플레이 영역"></canvas>
+              </div>
+              <div class="team-board team-board-enemy">
+                <div class="team-board-label"><span>TEAM B</span><strong>모카</strong></div>
+                <canvas id="team-opponent-one-canvas" class="team-board-canvas" width="180" height="360" aria-label="상대 팀 모카 플레이 영역"></canvas>
+              </div>
+              <div class="team-board team-board-enemy">
+                <div class="team-board-label"><span>TEAM B</span><strong>토비</strong></div>
+                <canvas id="team-opponent-two-canvas" class="team-board-canvas" width="180" height="360" aria-label="상대 팀 토비 플레이 영역"></canvas>
+              </div>
+            </div>
+            <p id="team-status" class="ai-status">팀전 준비 중</p>
+          </div>
+
+          <div class="tips-card panel-card">
+            <div class="panel-label">HOW TO PLAY</div>
+            <p>모래가 좌우 벽을 이어주면 연결된 색이 사라집니다.</p>
+            <p class="muted">P / Esc 일시정지<br />R 새 게임 · C 제거 테스트</p>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="footer-line">
+        <span>Stage 2 · PC prototype</span>
+        <span id="best-score">BEST 0</span>
+      </footer>
+    </main>
+
+    <div id="room-modal" class="room-modal" aria-hidden="true">
+      <div class="room-modal-card" role="dialog" aria-modal="true" aria-labelledby="room-title">
+        <button id="close-room" class="close-button" type="button" aria-label="닫기">×</button>
+        <p class="eyebrow">1:1 VERSUS</p>
+        <h2 id="room-title">친구와 같이하기</h2>
+        <div id="room-create-view">
+          <p id="room-description" class="room-description">공개 방 또는 비공개 방을 만든 뒤 대기방으로 들어갑니다.</p>
+          <div class="match-mode-options" role="tablist" aria-label="대결 방식">
+            <button id="versus-mode-option" class="match-mode-option is-selected" type="button" role="tab" aria-selected="true">
+              <strong>1:1 대결</strong><small>친구 또는 AI 한 명과 대결</small>
+            </button>
+            <button id="team-mode-option" class="match-mode-option" type="button" role="tab" aria-selected="false">
+              <strong>2:2 팀전</strong><small>팀원과 함께 상대 팀에 도전</small>
+            </button>
+          </div>
+          <div class="privacy-options" role="radiogroup" aria-label="방 공개 설정">
+            <label class="privacy-option is-selected">
+              <input type="radio" name="room-privacy" value="public" checked />
+              <span>
+                <strong>공개 방</strong>
+                <small>초대 주소를 아는 사람이 입장할 수 있어요.</small>
+              </span>
+            </label>
+            <label class="privacy-option">
+              <input type="radio" name="room-privacy" value="private" />
+              <span>
+                <strong>비공개 방</strong>
+                <small>초대 주소 안의 비밀 키가 있어야 입장할 수 있어요.</small>
+              </span>
+            </label>
+          </div>
+          <button id="create-room" class="primary-button" type="button">방 만들기</button>
+        </div>
+
+        <div id="room-waiting-view" hidden>
+          <p class="waiting-kicker">WAITING ROOM</p>
+          <h3>대기방이 만들어졌어요</h3>
+          <p id="waiting-mode-description" class="room-description">방장님, AI와 바로 시작할지 다른 참가자를 기다릴지 선택하세요.</p>
+          <div id="team-roster" class="team-roster" hidden>
+            <div><span>TEAM A</span><strong>나 · 방장</strong><small>팀원 1명</small></div>
+            <div><span>TEAM B</span><strong>상대 2명</strong><small>참가자 대기 중</small></div>
+          </div>
+          <div class="waiting-room-meta">
+            <div><span>ROOM CODE</span><strong id="room-code">------</strong></div>
+            <span id="room-privacy-label" class="room-privacy-label">공개 방</span>
+          </div>
+          <input id="room-link" class="room-link" type="text" readonly aria-label="친구에게 보낼 초대 주소" />
+          <button id="copy-room-link" class="secondary-button" type="button">주소 공유</button>
+          <div class="waiting-actions">
+            <button id="start-ai-button" class="primary-button" type="button">AI와 시작</button>
+            <button id="wait-player-button" class="ghost-button" type="button">참가자 기다리기</button>
+          </div>
+          <p id="room-toast" class="room-toast" role="status">주소가 복사됐어요! 같이 할 친구에게 주소를 전달해보세요!</p>
+          <p id="waiting-status" class="waiting-status">참가자를 기다리는 중이에요.</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
